@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.9.0 — 2026-11-30
+
+### Changed
+
+- `consent:prune` no longer exits 0 silently when `record.keep_days` is wrong. A value that is neither a number nor `null`, or a negative number, now prints an error, deletes nothing and exits with `FAILURE` (1). `null` (keep everything) still exits 0 with a warning. `Recorder::prune()` also deletes nothing for a negative value.
+- `consent:lookup --latest=N` must be a whole number from 1. Any other value exits with `FAILURE` (1) instead of being read as 0. When the list is cut to N entries, the command says so.
+- `consent:lookup --csv` checks every write. If the file cannot be completed (for example on a full disk), the command exits with `FAILURE` (1) and says the file must not be used as proof.
+- `consent:lookup <id>` treats a consent ID of `0` as an ID. Before, the empty check ignored it.
+- The recorder logs why a decision was not stored (reason only: no IP, no user agent, no consent ID). A missing cookie is logged at debug level, so public endpoints do not flood the log.
+- The banner config is encoded with `JSON_THROW_ON_ERROR`. If that fails (typically invalid UTF-8 in a configured text), a warning is logged and no banner script is rendered at all, instead of a broken config block.
+- The Insights integration logs at debug level when it is skipped because `statamic-insights` is missing or offers no `registerMetric()`.
+
+### Upgrading
+
+- Minor, not patch: the commands now exit with the new code `FAILURE` (1) in cases where they used to exit 0. Scripts or cron jobs that alert on a non-zero exit will now see a failing `consent:prune` for an invalid `record.keep_days`, and a failing `consent:lookup` for an invalid `--latest`.
+- No migration, no new config key. The Control-Panel bundle is unchanged.
+
 ## 1.8.1 — 2026-11-16
 
 ### Changed
